@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3rd Grade Word Study</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --forest:#2d6a4f;--forest-dark:#1a4030;--forest-light:#d8f3dc;
+      --amber:#c97a1e;--amber-light:#fef9ee;--amber-border:#e8a83a;
+      --sky:#1a6fae;--sky-light:#e4f2fd;
+      --rose:#b83a2a;--rose-light:#fdecea;
+      --cream:#fdf8f0;--charcoal:#1c3040;--muted:#64748b;--border:#e8e3da;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html,body{min-height:100%;background:var(--cream);}
+    body{font-family:'Nunito',sans-serif;color:var(--charcoal);overflow-x:hidden;}
+    .D{font-family:'Lilita One',cursive;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pop{0%{opacity:0;transform:scale(.88)}70%{transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+    @keyframes floatBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    .fu{animation:fadeUp .38s ease both}
+    .pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1) both}
+    .bob{animation:floatBob 2s ease-in-out infinite}
+    .prog-track{background:var(--border);border-radius:99px;height:10px;overflow:hidden;}
+    .prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--forest),#52c78c);transition:width .6s cubic-bezier(.4,0,.2,1);}
+    .btn{font-family:'Nunito',sans-serif;font-weight:800;cursor:pointer;border:none;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;}
+    .btn-g{background:var(--forest);color:white;padding:13px 34px;font-size:1.05rem;box-shadow:0 4px 0 var(--forest-dark);}
+    .btn-g:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--forest-dark);}
+    .btn-g:active{transform:translateY(2px);box-shadow:0 2px 0 var(--forest-dark);}
+    .btn-g:disabled{opacity:.35;pointer-events:none;}
+    .btn-ghost{background:transparent;color:var(--charcoal);padding:11px 22px;font-size:.95rem;border:2.5px solid var(--border);}
+    .btn-ghost:hover{border-color:var(--forest);color:var(--forest);}
+    .btn-ghost:disabled{opacity:.25;pointer-events:none;}
+    .card{background:white;border-radius:22px;box-shadow:0 2px 18px rgba(0,0,0,.07);}
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:99px;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;}
+    .b-info{background:var(--sky-light);color:var(--sky);border:1.5px solid var(--sky);}
+    .b-lit{background:var(--amber-light);color:var(--amber);border:1.5px solid var(--amber-border);}
+    .b-src{background:var(--forest-light);color:var(--forest);border:1.5px solid var(--forest);}
+    .b-std{background:#f1f5f9;color:#475569;border:1.5px solid #cbd5e1;}
+    .ans{background:white;border:2.5px solid var(--border);border-radius:16px;padding:13px 17px;width:100%;text-align:left;font-family:'Nunito',sans-serif;font-size:.98rem;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;gap:11px;}
+    .ans:hover:not(:disabled){border-color:var(--sky);background:var(--sky-light);}
+    .ans.ok{border-color:#16a34a;background:#f0fdf4;color:#15803d;}
+    .ans.no{border-color:#dc2626;background:#fef2f2;color:#b91c1c;}
+    .ans:disabled{cursor:default;}
+    .lc{width:28px;height:28px;border-radius:50%;background:#f1f5f9;color:#475569;font-size:.78rem;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+    .bot-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(253,248,240,.96);backdrop-filter:blur(14px);border-top:2px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;z-index:100;}
+    .sel{background:white;border-radius:20px;border:3px solid transparent;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+    .sel:hover{border-color:var(--forest);transform:translateY(-3px);box-shadow:0 10px 24px rgba(45,106,79,.14);}
+    .src-card{border:3px solid var(--border);border-radius:18px;padding:18px;transition:all .35s;}
+    .src-card.good{border-color:#16a34a;background:#f0fdf4;}
+    .src-card.bad{border-color:#dc2626;background:#fef2f2;}
+    *{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+    ::-webkit-scrollbar{width:5px;}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+// ─── Day Structure: each day has a unique focus and slide set ─────────────
+const DAY_CONFIG = {
+  1:{ label:"Meet the Word Part",  emoji:"🔤", slides:["intro","morpheme","breakdown","celebrate"] },
+  2:{ label:"Practice Big Words",  emoji:"🧩", slides:["intro","syllable","celebrate"] },
+  3:{ label:"Read & Explore",      emoji:"📖", slides:["intro","passage","vocabulary","celebrate"] },
+  4:{ label:"Use It!",             emoji:"✏️", slides:["intro","usage","celebrate"] },
+  5:{ label:"Check What You Know", emoji:"✅", slides:["intro","morpheme_review","comprehension","celebrate"] },
+};
+
+const SLIDE_LABEL = {
+  intro:"Welcome", morpheme:"Word Part Warmup", morpheme_review:"Word Part Review",
+  breakdown:"Break It Down", syllable:"Multi-Syllabic Words",
+  passage:"Fluency Passage", vocabulary:"Vocabulary Focus",
+  usage:"Use It!", comprehension:"Comprehension Check", celebrate:"Great Work!",
+};
+
+const TT = {
+  informational:{ label:"📰 Informational", cls:"b-info" },
+  literary:{ label:"📖 Literary", cls:"b-lit" },
+  twoSources:{ label:"🔍 Two Sources", cls:"b-src" },
+};
+
+// ─── Curriculum: 8 weeks, MN 2020 ELA Standards ───────────────────────────
+const CUR = [
+
+  // ══ WEEK 1 ▸ prefix un- ▸ Informational ▸ Identify Informational/Literary ══
+  { week:1, focusTag:"Prefix: un-",
+    morpheme:{ affix:"un-", type:"prefix", meaning:"not", examples:["unhappy","unkind","unable"] },
+    targetWord:{ word:"unprotected", prefix:"un", base:"protect", suffix:"ed",
+      definition:"Not kept safe or guarded from harm" },
+    syllableWords:[
+      {word:"understand",  parts:["un","der","stand"]},
+      {word:"important",   parts:["im","por","tant"]},
+      {word:"harvesting",  parts:["har","vest","ing"]},
+      {word:"traditional", parts:["tra","di","tion","al"]},
+      {word:"community",   parts:["com","mu","ni","ty"]},
+      {word:"generation",  parts:["gen","er","a","tion"]},
+    ],
+    passage:{
+      title:"Manoomin: A Sacred Gift",
+      sourceNote:"Original informational text informed by Anishinaabe cultural knowledge",
+      textType:"informational", year:null,
+      perspectiveNote:"🌿 Reflects Anishinaabe knowledge and perspective",
+      text:"Manoomin, or wild rice, has been a sacred food for the Anishinaabe people of Minnesota for thousands of years. It grows in shallow lakes and slow-moving rivers.\n\nEvery fall, families travel by canoe to harvest manoomin by gently tapping ripe grains into their boats. This harvesting tradition has been passed down for many generations.\n\nFor the Anishinaabe, manoomin is more than food — it is part of their identity, ceremonies, and stories. Today, pollution and climate change threaten wild rice across Minnesota. Anishinaabe communities and scientists are working together to protect manoomin for future generations.",
+    },
+    vocabulary:{ word:"sacred", definition:"Deeply important and connected to spiritual beliefs or traditions",
+      partOfSpeech:"adjective",
+      context:"Manoomin has been a sacred food for the Anishinaabe people for thousands of years." },
+    wordUsage:{ sentences:[
+      { before:"The eagle feather is a", after:"object that is treated with great care and respect.", hint:"Something sacred is deeply important, often connected to culture or ceremony." },
+      { before:"Manoomin is a", after:"food — the Anishinaabe harvest it with prayers and ceremony.", hint:"Sacred can describe food or objects that hold deep spiritual meaning." },
+      { before:"The elders protected the", after:"stories that had been shared for generations.", hint:"Sacred stories are treated with special care because they hold deep meaning for a community." },
+    ]},
+    comprehension:{
+      standardLabel:"MN ELA: Identify Informational or Literary Text",
+      question:'What type of text is "Manoomin: A Sacred Gift," and how can you tell?',
+      options:[
+        "Literary — it tells a fictional story about a family harvesting rice.",
+        "Informational — it gives real facts about wild rice and the Anishinaabe people.",
+        "Literary — it expresses a narrator's personal feelings about the harvest.",
+      ],
+      correctIndex:1,
+      explanation:"This is informational text! It presents real facts about wild rice, the Anishinaabe people, and actual environmental challenges. Look for clues: specific facts, real places, and no made-up characters.",
+    }
+  },
+
+  // ══ WEEK 2 ▸ prefix re- ▸ Literary ▸ Figurative Language ══
+  { week:2, focusTag:"Prefix: re-",
+    morpheme:{ affix:"re-", type:"prefix", meaning:"again or back", examples:["rebuild","return","reread"] },
+    targetWord:{ word:"reappear", prefix:"re", base:"appear", suffix:"",
+      definition:"To appear again; to come back into sight" },
+    syllableWords:[
+      {word:"remember",  parts:["re","mem","ber"]},
+      {word:"belonging", parts:["be","long","ing"]},
+      {word:"returning", parts:["re","turn","ing"]},
+      {word:"beginning", parts:["be","gin","ning"]},
+      {word:"seasonal",  parts:["sea","son","al"]},
+      {word:"harmony",   parts:["har","mo","ny"]},
+    ],
+    passage:{
+      title:"The Bridge Between",
+      sourceNote:"Original realistic fiction story",
+      textType:"literary", year:null,
+      perspectiveNote:"📖 Narrator: Mai, a girl starting a new school year in St. Paul",
+      text:"September felt like waking up from a long dream. Mai stood at the bus stop on Payne Avenue, her new backpack full of possibility.\n\nShe had spent the whole summer at her grandparents' farm up north, far from the city. Now she was back in St. Paul, and everything felt like starting over.\n\nHer mother always said, \"You are a bridge, Mai. A bridge holds two worlds together.\"\n\nMai stepped onto the bus and found a seat by the window. She watched the familiar streets slide past and thought about bridges — how they don't belong to either side. They belong to the crossing.",
+    },
+    vocabulary:{ word:"possibility", definition:"The chance that something good might happen; the potential for something new",
+      partOfSpeech:"noun",
+      context:"Mai stood at the bus stop on Payne Avenue, her new backpack full of possibility." },
+    wordUsage:{ sentences:[
+      { before:"There is always a", after:"that things will get better if you keep trying.", hint:"Possibility means the chance that something could happen — it doesn't have to be certain, just possible." },
+      { before:"The empty classroom was full of", after:"— anything could happen by the end of the year.", hint:"When something is full of possibility, it means many good things could happen." },
+      { before:"Mai saw", after:"in the new school year — a chance to make new friends and try new things.", hint:"Possibility is about potential — what could happen, not what has already happened." },
+    ]},
+    comprehension:{
+      standardLabel:"MN ELA: Figurative Language in Literary Texts",
+      question:"Mai's mother says, \"You are a bridge, Mai. A bridge holds two worlds together.\" What type of figurative language is this, and what does it mean?",
+      options:[
+        "A simile that compares Mai to something using the word 'like.'",
+        "A metaphor that compares Mai to a bridge — saying she connects two languages and cultures the way a bridge connects two places.",
+        "A fact about how people who speak two languages are better at building things.",
+      ],
+      correctIndex:1,
+      explanation:"This is a metaphor — it compares Mai directly to a bridge without using 'like' or 'as.' Her mother is saying that Mai connects two different parts of her life — city and countryside, school and home, past and future — the way a bridge connects two places. Metaphors help us understand something big by comparing it to something we can picture.",
+    }
+  },
+
+  // ══ WEEK 3 ▸ suffix -ful ▸ Informational ▸ Author's Argument + Evidence ══
+  { week:3, focusTag:"Suffix: -ful",
+    morpheme:{ affix:"-ful", type:"suffix", meaning:"full of", examples:["hopeful","colorful","peaceful"] },
+    targetWord:{ word:"wonderful", prefix:"", base:"wonder", suffix:"ful",
+      definition:"Full of wonder; causing amazement and delight" },
+    syllableWords:[
+      {word:"powerful",     parts:["pow","er","ful"]},
+      {word:"beautiful",    parts:["beau","ti","ful"]},
+      {word:"carefully",    parts:["care","ful","ly"]},
+      {word:"thankfulness", parts:["thank","ful","ness"]},
+      {word:"cheerfully",   parts:["cheer","ful","ly"]},
+      {word:"meaningful",   parts:["mean","ing","ful"]},
+    ],
+    passage:{
+      title:"Mni Sota Makoce: Land Where the Waters Reflect the Sky",
+      sourceNote:"Original informational text informed by Dakota cultural scholarship",
+      textType:"informational", year:null,
+      perspectiveNote:"🌾 Reflects Dakota knowledge and perspective",
+      text:"The Dakota people have lived along the Minnesota and Mississippi rivers for thousands of years. In the Dakota language, \"Minnesota\" comes from \"Mni Sota Makoce,\" which means \"land where the waters reflect the sky.\"\n\nThe river was not just a travel route — it was a source of food, ceremony, and community. Dakota oral traditions carefully passed down knowledge about river flooding, fish migration, and seasonal changes.\n\nSome Dakota scholars argue that traditional ecological knowledge is just as valuable as modern scientific research. They believe both types of knowledge should work together to protect Minnesota's waterways for future generations.",
+    },
+    vocabulary:{ word:"ecological", definition:"Related to the relationship between living things and their natural environment",
+      partOfSpeech:"adjective",
+      context:"Some Dakota scholars argue that traditional ecological knowledge is just as valuable as modern scientific research." },
+    wordUsage:{ sentences:[
+      { before:"Scientists study", after:"systems to understand how plants, animals, and water depend on each other.", hint:"Ecological describes things related to the natural environment and how living things interact within it." },
+      { before:"Oil spills cause serious", after:"damage to rivers and the creatures that live there.", hint:"Ecological damage affects the natural balance between living things and their environment." },
+      { before:"The", after:"knowledge of Dakota communities helped scientists understand seasonal river flooding.", hint:"Ecological knowledge is understanding of how living things relate to their natural surroundings." },
+    ]},
+    comprehension:{
+      standardLabel:"MN ELA: Identify an Author's Argument + Supporting Details",
+      question:"What argument do some Dakota scholars make in this passage? Which detail best supports it?",
+      options:[
+        "The Mississippi River is more important than the Minnesota River for Dakota communities.",
+        "Traditional ecological knowledge is just as valuable as science, and both should work together to protect Minnesota's waterways.",
+        "Modern science is the only reliable way to understand and protect the environment.",
+      ],
+      correctIndex:1,
+      explanation:"The argument is: traditional Dakota knowledge and modern science are equally valuable. The supporting detail is that scholars believe 'both types of knowledge should work together to protect Minnesota's waterways.' Look for the argument, then find the evidence that backs it up!",
+    }
+  },
+
+  // ══ WEEK 4 ▸ suffix -less ▸ Informational ▸ Compare Perspectives ══
+  { week:4, focusTag:"Suffix: -less",
+    morpheme:{ affix:"-less", type:"suffix", meaning:"without", examples:["fearless","hopeless","breathless"] },
+    targetWord:{ word:"restless", prefix:"", base:"rest", suffix:"less",
+      definition:"Without rest; unable to be still or calm" },
+    syllableWords:[
+      {word:"fearless",   parts:["fear","less"]},
+      {word:"restless",   parts:["rest","less"]},
+      {word:"endless",    parts:["end","less"]},
+      {word:"careless",   parts:["care","less"]},
+      {word:"motionless", parts:["mo","tion","less"]},
+      {word:"effortless", parts:["ef","fort","less"]},
+    ],
+    passage:{
+      title:"Wolves in Minnesota: Who Gets to Decide?",
+      sourceNote:"Original informational text based on Minnesota DNR wildlife data and documented community perspectives",
+      textType:"informational", year:null,
+      perspectiveNote:"📰 Two perspectives on one real issue: wolf management in Minnesota",
+      text:"Gray wolves once lived across most of North America, but by the 1960s, they had nearly disappeared from Minnesota. Conservation efforts helped wolves recover, and today Minnesota is home to about 2,700 wolves — the most of any state outside Alaska.\n\nNot everyone agrees on how to manage wolf populations. Many wildlife scientists argue that wolves are essential to healthy ecosystems. When wolves hunt deer and elk, they keep those populations from growing too large, which protects forests and riverbanks.\n\nSome farmers and ranchers see it differently. Wolves sometimes prey on livestock, causing real financial losses. These families argue that protecting their livelihoods is just as important as protecting wildlife.\n\nState wildlife managers must consider both perspectives when making decisions about wolf populations in Minnesota.",
+    },
+    vocabulary:{ word:"essential", definition:"Absolutely necessary; something that is needed and cannot be left out",
+      partOfSpeech:"adjective",
+      context:"Many wildlife scientists argue that wolves are essential to healthy ecosystems." },
+    wordUsage:{ sentences:[
+      { before:"Water is", after:"for survival — no living thing can go without it for long.", hint:"Essential means absolutely necessary — not just helpful, but truly needed." },
+      { before:"Reading carefully is", after:"when you are trying to decide which source is more credible.", hint:"Something essential is required — you cannot do the job without it." },
+      { before:"Wolves play an", after:"role in the ecosystem by keeping deer populations from growing too large.", hint:"An essential role is one that matters deeply — if you removed it, the whole system would be affected." },
+    ]},
+    comprehension:{
+      standardLabel:"MN ELA: Compare Personal Perspective & Author/Narrator Perspective",
+      question:"The author presents two different perspectives on wolves in Minnesota. What is one thing each group values, and why do they see the issue differently?",
+      options:[
+        "Scientists value wolves; farmers value money. Scientists are right and farmers are wrong.",
+        "Scientists value healthy ecosystems; farmers value protecting their livelihoods. They see the issue differently because wolves affect each group in a different way.",
+        "Both groups agree that wolves should be removed from Minnesota to prevent conflict.",
+      ],
+      correctIndex:1,
+      explanation:"This passage presents two real perspectives — neither is shown as completely right or wrong. Scientists see wolves as essential to nature. Farmers see wolf predation as a real threat to their work and income. The author wants readers to understand that both perspectives come from genuine values, and that wildlife managers must weigh both when making decisions.",
+    }
+  },
+
+  // ══ WEEK 5 ▸ prefix pre- ▸ Informational ▸ Time Period of Publication ══
+  { week:5, focusTag:"Prefix: pre-",
+    morpheme:{ affix:"pre-", type:"prefix", meaning:"before", examples:["predict","prepare","preview"] },
+    targetWord:{ word:"preview", prefix:"pre", base:"view", suffix:"",
+      definition:"A look at something before it is complete or released" },
+    syllableWords:[
+      {word:"predict",     parts:["pre","dict"]},
+      {word:"prepare",     parts:["pre","pare"]},
+      {word:"preserve",    parts:["pre","serve"]},
+      {word:"previous",    parts:["pre","vi","ous"]},
+      {word:"prehistoric", parts:["pre","his","tor","ic"]},
+      {word:"prevention",  parts:["pre","ven","tion"]},
+    ],
+    passage:{
+      title:"Counting the Cold: Minnesota's Climate Records",
+      sourceNote:"Original informational text based on Minnesota climate science",
+      textType:"informational", year:null,
+      perspectiveNote:"🔬 Topic: Minnesota climate science and weather record-keeping",
+      text:"Minnesota is one of the coldest states in the continental United States. Scientists have been tracking its weather for more than 150 years.\n\nIn the late 1800s, weather observers kept handwritten records of temperature and snowfall at stations across the state. These early records were useful — but they only told part of the story.\n\nToday, scientists use satellite images, computer models, and hundreds of automated weather stations to study Minnesota's climate. A 2021 report found that Minnesota has warmed about three degrees Fahrenheit since 1895 — faster than most of the lower 48 states.\n\nWhen you read a climate report, the year it was published matters. A report written in 1990 did not have access to the decades of additional records, improved computer models, or the advanced monitoring tools scientists use today. Newer sources give a more complete picture.",
+    },
+    vocabulary:{ word:"automated", definition:"Working on its own using machines or computers, without needing a person to operate it",
+      partOfSpeech:"adjective",
+      context:"Scientists use satellite images, computer models, and hundreds of automated weather stations to study Minnesota's climate." },
+    wordUsage:{ sentences:[
+      { before:"The school's", after:"attendance system records who is present each day — no one has to write it down.", hint:"Automated means it runs by itself using technology, without a person doing it each time." },
+      { before:"The sprinkler system was", after:", so it turned on every morning without anyone pressing a button.", hint:"An automated system works on its own — you set it up and it does the work." },
+      { before:"Weather stations in remote areas are often", after:", so scientists can collect data without visiting every single one.", hint:"Automated stations gather information around the clock without needing a scientist there in person." },
+    ]},
+    comprehension:{
+      standardLabel:"MN ELA: Time Period of Publication Influences Meaning",
+      question:"A student finds two climate reports: one from 1990 and one from 2021. Which is more useful for a report about climate change today, and why?",
+      options:[
+        "The 1990 report, because older sources are always more carefully researched by scientists.",
+        "The 2021 report, because it uses satellite data, computer models, and more years of records — giving a more complete and current picture.",
+        "Both are equally useful because they were both written by scientists.",
+      ],
+      correctIndex:1,
+      explanation:"The 2021 report is more complete for a topic that changes over time, like climate. It uses technology and decades of data that simply didn't exist in 1990. For topics that change, the publication date really matters — newer sources usually give a fuller and more accurate picture.",
+    }
+  },
+
+  // ══ WEEK 6 ▸ suffix -ness ▸ Literary ▸ Figurative Language: Simile & Metaphor ══
+  { week:6, focusTag:"Suffix: -ness",
+    morpheme:{ affix:"-ness", type:"suffix", meaning:"state of being", examples:["kindness","darkness","happiness"] },
+    targetWord:{ word:"stillness", prefix:"", base:"still", suffix:"ness",
+      definition:"The state of being completely quiet and without movement" },
+    syllableWords:[
+      {word:"darkness",    parts:["dark","ness"]},
+      {word:"wilderness",  parts:["wil","der","ness"]},
+      {word:"awareness",   parts:["a","ware","ness"]},
+      {word:"happiness",   parts:["hap","pi","ness"]},
+      {word:"gentleness",  parts:["gen","tle","ness"]},
+      {word:"forgiveness", parts:["for","give","ness"]},
+    ],
+    passage:{
+      title:"The River Remembers",
+      sourceNote:"Original literary narrative",
+      textType:"literary", year:null,
+      perspectiveNote:"📖 Narrator: Lena, a girl standing at a riverbank",
+      text:"The Mississippi River does not forget. It carries everything — the weight of canoes from long ago, the laughter of children who splashed in its shallows, the silence of those who crossed it seeking safety.\n\nLena stood on the bank and listened. The river spoke in the voice of rushing water, in the song of wind through cattails, in the slow turning of the current.\n\n\"Rivers are like libraries,\" her mother had once told her. \"They hold everything that has passed through them.\"\n\nLena opened her notebook and began to write. She had a feeling the river had stories left to tell.",
+    },
+    vocabulary:{ word:"current", definition:"The steady, continuous flow or movement of water in one direction",
+      partOfSpeech:"noun",
+      context:"The river spoke in the voice of rushing water, in the slow turning of the current." },
+    wordUsage:{ sentences:[
+      { before:"The strong", after:"of the river pulled the small canoe quickly downstream.", hint:"Current describes the steady movement of water flowing in a direction — it has force." },
+      { before:"Lena stood in the shallow water and felt the gentle", after:"move around her feet.", hint:"You can feel a current — it pushes against you as water moves past." },
+      { before:"The", after:"carried fallen leaves along the surface of the river.", hint:"The current is what causes things floating on water to drift and move downstream." },
+    ]},
+    comprehension:{
+      standardLabel:"MN ELA: Figurative Language — Simile & Metaphor",
+      question:'"Rivers are like libraries — they hold everything that has passed through them." What does this figurative language mean?',
+      options:[
+        "Rivers and libraries are built the same way and hold the same physical materials.",
+        "This is a simile comparing rivers to libraries — suggesting rivers carry memories and history the way libraries hold books and stories.",
+        "This is a scientific fact that researchers can observe and measure about how rivers work.",
+      ],
+      correctIndex:1,
+      explanation:"This is a simile — it uses 'like' to compare rivers to libraries. The author is saying rivers carry memory and history, just as libraries store knowledge. Figurative language expresses a big, meaningful idea in an imaginative way.",
+    }
+  },
+
+  // ══ WEEK 7 ▸ prefix dis- ▸ Two Sources ▸ Source Credibility ══
+  { week:7, focusTag:"Prefix: dis-",
+    morpheme:{ affix:"dis-", type:"prefix", meaning:"not / opposite of", examples:["disagree","disappear","dishonest"] },
+    targetWord:{ word:"discover", prefix:"dis", base:"cover", suffix:"",
+      definition:"To uncover or find something that was not known before" },
+    syllableWords:[
+      {word:"disagree",   parts:["dis","a","gree"]},
+      {word:"disappear",  parts:["dis","ap","pear"]},
+      {word:"discovery",  parts:["dis","cov","er","y"]},
+      {word:"discourage", parts:["dis","cour","age"]},
+      {word:"disrespect", parts:["dis","re","spect"]},
+      {word:"disconnect", parts:["dis","con","nect"]},
+    ],
+    passage:{
+      title:"How Many Lakes Does Minnesota Have?",
+      sourceNote:"Original two-source comparison exercise",
+      textType:"twoSources", year:null,
+      perspectiveNote:"🔍 Read both sources carefully. Which one is more credible for research?",
+      sources:[
+        { label:"Source A", sourceType:"Personal Blog Post", year:"2023", credible:false,
+          text:"Minnesota is called the Land of 10,000 Lakes, and it's true! There are over 10,000 perfect, beautiful lakes here. Everyone should visit them — they are amazing and absolutely the best. Swimming in Minnesota lakes is the most fun thing you can ever do. Trust me, these lakes are wonderful and everyone should love them!" },
+        { label:"Source B", sourceType:"Minnesota DNR Report", year:"2022", credible:true,
+          text:"Minnesota has approximately 11,842 lakes larger than 10 acres in size. The Minnesota Pollution Control Agency reports that about 40% of assessed lakes show water quality problems from excess nutrients, invasive species, or agricultural runoff. Ongoing monitoring efforts are important for protecting these water resources." },
+      ]
+    },
+    vocabulary:{ word:"approximately", definition:"Close to the exact amount, but not perfectly exact; roughly",
+      partOfSpeech:"adverb",
+      context:"Minnesota has approximately 11,842 lakes larger than 10 acres in size." },
+    wordUsage:{ sentences:[
+      { before:"The scientists said there were", after:"200 bird species spotted in the wetlands last year — they couldn't count every single one.", hint:"Approximately means close to the real number, but not exact. Scientists often use it when a precise count is impossible." },
+      { before:"The drive from Minneapolis to Duluth takes", after:"two and a half hours, depending on traffic.", hint:"When you say 'approximately two hours,' you mean roughly that long — it could be a little more or less." },
+      { before:"Minnesota has", after:"11,842 lakes — that's a very specific number, but even it is based on measurement guidelines.", hint:"Approximately is used even with specific-looking numbers when they are based on estimates or measurements with some uncertainty." },
+    ]},
+    comprehension:{
+      standardLabel:"MN ELA: Relevance and Credibility of Sources",
+      question:"Which source would be better to use in a research report about Minnesota lakes, and why?",
+      options:[
+        "Source A, because it uses exciting, enthusiastic language that will engage readers.",
+        "Source B, because it provides specific data from an official government agency and avoids exaggerated opinions.",
+        "Both are equally credible because they both discuss Minnesota lakes.",
+      ],
+      correctIndex:1,
+      explanation:"Source B is more credible. It comes from the Minnesota DNR (an official government agency), uses specific facts and numbers, and stays neutral. Source A uses phrases like 'trust me' and 'the best' — these are opinion words, not research evidence.",
+    }
+  },
+
+  // ══ WEEK 8 ▸ suffix -ment ▸ Literary ▸ Author's Message ══
+  { week:8, focusTag:"Suffix: -ment",
+    morpheme:{ affix:"-ment", type:"suffix", meaning:"result of an action", examples:["agreement","movement","treatment"] },
+    targetWord:{ word:"agreement", prefix:"", base:"agree", suffix:"ment",
+      definition:"The result of people deciding something together; a shared understanding" },
+    syllableWords:[
+      {word:"agreement",     parts:["a","gree","ment"]},
+      {word:"environment",   parts:["en","vi","ron","ment"]},
+      {word:"government",    parts:["gov","ern","ment"]},
+      {word:"achievement",   parts:["a","chieve","ment"]},
+      {word:"improvement",   parts:["im","prove","ment"]},
+      {word:"encouragement", parts:["en","cour","age","ment"]},
+    ],
+    passage:{
+      title:"The Garden on Cedar Avenue",
+      sourceNote:"Original realistic fiction story",
+      textType:"literary", year:null,
+      perspectiveNote:"📖 Story features multiple community perspectives",
+      text:"When the empty lot on Cedar Avenue became a community garden, not everyone agreed it was a good idea. Mrs. Reyes thought it would bring people together. Mr. Okafor worried it would bring pests. Twelve-year-old Amara just wanted somewhere quiet to think.\n\nBy summer's end, something surprising happened. The garden did bring people together — just not how anyone expected. Neighbors who had never spoken shared seeds, recipes, and stories.\n\nMrs. Reyes was right about community. Mr. Okafor was right about the raccoon that visited every Tuesday. And Amara found her quiet corner behind the sunflowers, where she wrote three pages in her journal every evening.",
+    },
+    vocabulary:{ word:"community", definition:"A group of people who live in the same area or share something important in common",
+      partOfSpeech:"noun",
+      context:"Mrs. Reyes thought the garden would bring the community together." },
+    wordUsage:{ sentences:[
+      { before:"The neighbors worked together as a", after:"to plant and care for the garden on Cedar Avenue.", hint:"A community is a group of people who share a place or a purpose." },
+      { before:"A school is a", after:"— a group of people who learn and grow together every day.", hint:"Your school is a community — so is your neighborhood, your team, or your family." },
+      { before:"Amara found that her", after:"was much stronger and kinder than she had ever imagined.", hint:"Community can describe the feeling of belonging and support that comes from being with others." },
+    ]},
+    comprehension:{
+      standardLabel:"MN ELA: Identify an Author's Message/Argument",
+      question:'What is the author\'s main message in "The Garden on Cedar Avenue"?',
+      options:[
+        "Community gardens cause too many disagreements and are too much work.",
+        "Shared spaces can bring people together in unexpected ways, and multiple perspectives can all hold some truth.",
+        "Children are always better at solving problems than adults are.",
+      ],
+      correctIndex:1,
+      explanation:"The author's message is about community and perspective. Each character expected something different — and all of them turned out to be right in their own way. The garden became a place of belonging, even if not how anyone planned.",
+    }
+  },
+];
+
+// ─── Slide Components ──────────────────────────────────────────────────────
+
+function IntroSlide({wd, day, onStart}){
+  const dc = DAY_CONFIG[day];
+  const tt = TT[wd.passage.textType];
+  return (
+    <div className="fu flex flex-col items-center justify-center gap-7 py-8 text-center" style={{minHeight:380}}>
+      <div style={{background:'var(--forest)',borderRadius:99,padding:'7px 26px',display:'inline-block'}}>
+        <span style={{color:'white',fontWeight:800,fontSize:'.78rem',textTransform:'uppercase',letterSpacing:'.1em'}}>
+          Week {wd.week} · Day {day} · 3rd Grade
+        </span>
+      </div>
+      <div>
+        <div style={{fontSize:'2.6rem',marginBottom:4}}>{dc.emoji}</div>
+        <h1 className="D" style={{fontSize:'clamp(2.2rem,6vw,4rem)',color:'var(--charcoal)',lineHeight:1}}>{dc.label}</h1>
+        <p style={{color:'var(--muted)',fontWeight:700,fontSize:'.95rem',marginTop:7}}>{wd.focusTag}</p>
+      </div>
+      <span className={`badge ${tt.cls}`}>{tt.label}</span>
+      <div style={{display:'flex',flexWrap:'wrap',gap:9,justifyContent:'center'}}>
+        {dc.slides.filter(s=>s!=='intro'&&s!=='celebrate').map(s=>(
+          <span key={s} style={{background:'white',border:'2px solid var(--border)',padding:'5px 14px',borderRadius:99,fontSize:'.8rem',fontWeight:700,color:'var(--muted)'}}>
+            {SLIDE_LABEL[s]}
+          </span>
+        ))}
+      </div>
+      <button className="btn btn-g" style={{fontSize:'1.15rem',padding:'15px 44px',marginTop:4}} onClick={onStart}>
+        Begin →
+      </button>
+    </div>
+  );
+}
+
+function MorphemeWarmupSlide({morpheme, isReview}){
+  const [revealed,setRevealed] = useState(false);
+  return (
+    <div className="fu flex flex-col items-center gap-7 py-4">
+      <div className="text-center">
+        <h2 className="D" style={{fontSize:'clamp(1.7rem,4vw,2.8rem)',color:'var(--charcoal)'}}>
+          {isReview ? "Word Part Review" : "Word Part Warmup"}
+        </h2>
+        <p style={{color:'var(--muted)',fontWeight:600,marginTop:4}}>
+          {isReview ? "Let's review what this word part means one more time!" : "Tap the card to reveal what this word part means!"}
+        </p>
+      </div>
+      <button onClick={()=>setRevealed(true)} style={{
+        background:revealed?'var(--forest)':'white', color:revealed?'white':'var(--charcoal)',
+        border:'4px solid var(--forest)', borderRadius:26, padding:'28px 56px',
+        cursor:'pointer', transition:'all .3s',
+        boxShadow:revealed?'none':'0 8px 0 var(--forest-dark)',
+        transform:revealed?'translateY(8px)':'translateY(0)'
+      }}>
+        <div className="D" style={{fontSize:'clamp(2.8rem,8vw,5.5rem)',letterSpacing:'-.02em'}}>{morpheme.affix}</div>
+        {!revealed&&<p style={{fontSize:'.8rem',fontWeight:700,opacity:.5,marginTop:6,textTransform:'uppercase',letterSpacing:'.1em'}}>tap to reveal</p>}
+      </button>
+      {revealed&&(
+        <div className="pop flex flex-col items-center gap-5 w-full max-w-md">
+          <div className="card" style={{padding:'22px 36px',textAlign:'center',width:'100%'}}>
+            <p style={{color:'var(--muted)',fontSize:'.72rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'.08em',marginBottom:6}}>
+              This {morpheme.type} means:
+            </p>
+            <p className="D" style={{fontSize:'clamp(1.8rem,4vw,2.6rem)',color:'var(--forest)'}}>"{morpheme.meaning}"</p>
+          </div>
+          <div style={{display:'flex',flexWrap:'wrap',gap:10,justifyContent:'center'}}>
+            <p style={{fontSize:'.78rem',color:'var(--muted)',fontWeight:800,width:'100%',textAlign:'center',textTransform:'uppercase',letterSpacing:'.08em'}}>
+              {isReview ? "Remember these examples:" : "Example words:"}
+            </p>
+            {morpheme.examples.map((ex,i)=>(
+              <span key={i} style={{background:'var(--amber-light)',color:'var(--amber)',border:'2px solid var(--amber-border)',borderRadius:99,padding:'6px 18px',fontSize:'1rem',fontWeight:800}}>{ex}</span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function WordBreakdownSlide({targetWord}){
+  const [step,setStep] = useState(0);
+  const parts = [];
+  if(targetWord.prefix) parts.push({label:'Prefix', text:targetWord.prefix, main:'var(--sky)', light:'var(--sky-light)'});
+  parts.push({label:'Base Word', text:targetWord.base, main:'var(--forest)', light:'var(--forest-light)'});
+  if(targetWord.suffix) parts.push({label:'Suffix', text:targetWord.suffix, main:'var(--amber)', light:'var(--amber-light)'});
+  const maxStep = parts.length + 1;
+  return (
+    <div className="fu flex flex-col items-center gap-7 py-4 w-full max-w-xl mx-auto">
+      <div className="text-center">
+        <h2 className="D" style={{fontSize:'clamp(1.7rem,4vw,2.8rem)',color:'var(--charcoal)'}}>Break It Down</h2>
+        <p style={{color:'var(--muted)',fontWeight:600,marginTop:4}}>Find the word parts — step by step!</p>
+      </div>
+      <div className="card" style={{padding:'32px 36px',width:'100%',textAlign:'center',minHeight:190,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:22}}>
+        {step===0&&(
+          <div className="pop">
+            <p style={{color:'var(--muted)',fontSize:'.72rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'.1em',marginBottom:8}}>Today's word:</p>
+            <div className="D" style={{fontSize:'clamp(2.4rem,7vw,4.5rem)',color:'var(--charcoal)'}}>{targetWord.word}</div>
+          </div>
+        )}
+        {step>=1&&step<=parts.length&&(
+          <div className="fu" style={{display:'flex',gap:14,alignItems:'flex-end',flexWrap:'wrap',justifyContent:'center'}}>
+            {parts.map((p,i)=>{
+              const revealed = i < step;
+              const active = i === step - 1;
+              return (
+                <div key={i} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:6,opacity:revealed?1:0,transition:'opacity .3s'}}>
+                  <span style={{fontSize:'.65rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'.08em',color:active?p.main:'var(--muted)'}}>{p.label}</span>
+                  <div style={{padding:'14px 24px',borderRadius:14,border:`3px solid ${active?p.main:'var(--border)'}`,background:active?p.light:'white',fontSize:'clamp(1.7rem,5vw,3rem)',fontWeight:900,color:active?p.main:'var(--muted)',transition:'all .3s',transform:active?'scale(1.09)':'scale(1)'}}>
+                    {p.text}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {step===maxStep&&(
+          <div className="pop flex flex-col items-center gap-4">
+            <div className="D" style={{fontSize:'clamp(2rem,5vw,3.5rem)',color:'var(--charcoal)',textDecoration:'underline',textDecorationColor:'var(--amber)',textUnderlineOffset:6}}>
+              {targetWord.word}
+            </div>
+            <div style={{background:'var(--amber-light)',border:'2px solid var(--amber-border)',borderRadius:14,padding:'14px 28px',maxWidth:380}}>
+              <p style={{fontSize:'1rem',fontWeight:700,color:'var(--amber)',fontStyle:'italic'}}>"{targetWord.definition}"</p>
+            </div>
+          </div>
+        )}
+      </div>
+      <button className="btn btn-g" onClick={()=>setStep(s=>s<maxStep?s+1:0)}>
+        {step===0?'Start Breaking It Down →':step===maxStep?'↺ Start Over':'Next Part →'}
+      </button>
+    </div>
+  );
+}
+
+function SyllableWordsSlide({words}){
+  const [idx,setIdx] = useState(0);
+  const [blended,setBlended] = useState(false);
+  const colors = [['var(--forest)','var(--forest-light)'],['var(--sky)','var(--sky-light)'],['var(--amber)','var(--amber-light)']];
+  const w = words[idx];
+  return (
+    <div className="fu flex flex-col items-center gap-7 py-4 w-full max-w-lg mx-auto">
+      <div className="text-center">
+        <h2 className="D" style={{fontSize:'clamp(1.7rem,4vw,2.8rem)',color:'var(--charcoal)'}}>Multi-Syllabic Words</h2>
+        <p style={{color:'var(--muted)',fontWeight:600,marginTop:4}}>Read each syllable, then blend the whole word!</p>
+      </div>
+      <div className="card" style={{padding:'36px 28px',width:'100%',textAlign:'center',minHeight:170,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:20}}>
+        <div className="pop" key={`${idx}_${blended}`} style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',justifyContent:'center'}}>
+          {w.parts.map((part,i)=>(
+            <React.Fragment key={i}>
+              <div style={{padding:'9px 16px',borderRadius:11,background:colors[i%3][1],color:colors[i%3][0],border:`2px solid ${colors[i%3][0]}`,fontSize:'clamp(1.5rem,4vw,2.3rem)',fontWeight:900}}>
+                {part}
+              </div>
+              {i<w.parts.length-1&&<div style={{width:8,height:8,borderRadius:'50%',background:'var(--amber)',flexShrink:0}}/>}
+            </React.Fragment>
+          ))}
+        </div>
+        {blended&&<div className="fu" style={{fontSize:'clamp(1.8rem,5vw,3rem)',fontWeight:900,color:'var(--charcoal)'}}>→ {w.word}</div>}
+      </div>
+      <div style={{display:'flex',gap:12,alignItems:'center'}}>
+        {!blended?(
+          <button className="btn btn-g" onClick={()=>setBlended(true)}>Blend It! →</button>
+        ):(
+          <>
+            <button className="btn btn-g" disabled={idx===words.length-1} onClick={()=>{setIdx(i=>i+1);setBlended(false);}}>
+              {idx===words.length-1?'✓ All Done!':'Next Word →'}
+            </button>
+            <span style={{color:'var(--muted)',fontWeight:700,fontSize:'.88rem'}}>{idx+1}/{words.length}</span>
+          </>
+        )}
+      </div>
+      <div style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center'}}>
+        {words.map((_,i)=><div key={i} style={{width:10,height:10,borderRadius:'50%',transition:'all .3s',background:i<idx?'var(--forest)':i===idx?'var(--amber)':'var(--border)'}}/>)}
+      </div>
+    </div>
+  );
+}
+
+function PassageSlide({passage}){
+  const [wIdx,setWIdx] = useState(-1);
+  const [guess,setGuess] = useState(null);
+  if(passage.textType==='twoSources') return <TwoSourcesSlide passage={passage}/>;
+  const words = passage.text.split(/\s+/).filter(Boolean);
+  const tt = TT[passage.textType];
+  return (
+    <div className="fu flex flex-col items-center gap-5 py-2 w-full max-w-2xl mx-auto">
+      <div className="text-center">
+        <h2 className="D" style={{fontSize:'clamp(1.7rem,4vw,2.8rem)',color:'var(--charcoal)'}}>Fluency Passage</h2>
+        <p style={{color:'var(--muted)',fontWeight:600,marginTop:4}}>Read carefully — and think about the text type!</p>
+      </div>
+      {guess===null?(
+        <div className="card" style={{padding:'18px 22px',width:'100%',textAlign:'center'}}>
+          <p style={{fontWeight:800,fontSize:'.85rem',color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.06em',marginBottom:11}}>Before reading: Is this text informational or literary?</p>
+          <div style={{display:'flex',gap:11,justifyContent:'center',flexWrap:'wrap'}}>
+            {['informational','literary'].map(t=>(
+              <button key={t} onClick={()=>setGuess(t)} style={{padding:'9px 26px',borderRadius:99,border:'2.5px solid var(--border)',background:'white',fontWeight:800,fontSize:'.92rem',cursor:'pointer',fontFamily:'inherit',transition:'all .15s'}}>
+                {t==='informational'?'📰 Informational':'📖 Literary'}
+              </button>
+            ))}
+          </div>
+        </div>
+      ):(
+        <div className="fu" style={{padding:'11px 20px',borderRadius:14,width:'100%',textAlign:'center',background:guess===passage.textType?'var(--forest-light)':'var(--rose-light)',border:`2px solid ${guess===passage.textType?'var(--forest)':'var(--rose)'}`}}>
+          <span style={{fontWeight:800,color:guess===passage.textType?'var(--forest)':'var(--rose)'}}>
+            {guess===passage.textType?'✓ Correct! ':'✗ Good try — '}
+          </span>
+          <span style={{fontWeight:700}}>This is <strong>{passage.textType}</strong> text.</span>
+        </div>
+      )}
+      <div className="card" style={{padding:'20px 24px',width:'100%'}}>
+        <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:11,flexWrap:'wrap',marginBottom:10}}>
+          <div>
+            <h3 style={{fontSize:'1.05rem',fontWeight:900}}>{passage.title}</h3>
+            <p style={{fontSize:'.75rem',color:'var(--muted)',fontWeight:600,marginTop:2}}>{passage.sourceNote}</p>
+            {passage.year&&<p style={{fontSize:'.7rem',color:'var(--muted)',marginTop:2}}>Published: {passage.year}</p>}
+          </div>
+          <span className={`badge ${tt.cls}`}>{tt.label}</span>
+        </div>
+        {passage.perspectiveNote&&<div style={{background:'var(--amber-light)',border:'1.5px solid var(--amber-border)',borderRadius:10,padding:'7px 14px',fontSize:'.8rem',fontWeight:700,color:'var(--amber)'}}>{passage.perspectiveNote}</div>}
+      </div>
+      <div style={{background:'white',borderRadius:18,padding:'24px',width:'100%',boxShadow:'0 2px 14px rgba(0,0,0,.06)',maxHeight:280,overflowY:'auto'}}>
+        <div style={{lineHeight:2.1,fontSize:'1.08rem',fontWeight:600,color:'var(--charcoal)'}}>
+          {words.map((word,i)=>(
+            <span key={i} onClick={()=>setWIdx(i)} style={{display:'inline',padding:'1px 3px',borderRadius:5,margin:'0 1px',cursor:'pointer',transition:'all .1s',background:wIdx===i?'var(--amber)':'transparent',color:wIdx===i?'white':'inherit',fontWeight:wIdx===i?800:'inherit'}}>
+              {word}{' '}
+            </span>
+          ))}
+        </div>
+      </div>
+      <button className="btn btn-g" style={{fontSize:'.95rem',padding:'11px 28px'}} onClick={()=>setWIdx(v=>v<words.length-1?v+1:-1)}>
+        {wIdx===-1?'Start Tracking →':wIdx===words.length-1?'↺ Reset':'Next Word →'}
+      </button>
+    </div>
+  );
+}
+
+function TwoSourcesSlide({passage}){
+  const [revealed,setRevealed] = useState(false);
+  return (
+    <div className="fu flex flex-col items-center gap-5 py-2 w-full max-w-2xl mx-auto">
+      <div className="text-center">
+        <h2 className="D" style={{fontSize:'clamp(1.7rem,4vw,2.8rem)',color:'var(--charcoal)'}}>Two Sources</h2>
+        <p style={{color:'var(--muted)',fontWeight:600,marginTop:4}}>Read both. Which one is more credible for research?</p>
+      </div>
+      {passage.perspectiveNote&&<div style={{background:'var(--amber-light)',border:'1.5px solid var(--amber-border)',borderRadius:10,padding:'7px 18px',fontSize:'.82rem',fontWeight:700,color:'var(--amber)',width:'100%',textAlign:'center'}}>{passage.perspectiveNote}</div>}
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,width:'100%'}}>
+        {passage.sources.map((src,i)=>(
+          <div key={i} className={`src-card${revealed?(src.credible?' good':' bad'):''}`}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8,gap:8,flexWrap:'wrap'}}>
+              <span style={{fontWeight:900,fontSize:'.95rem'}}>{src.label}</span>
+              <span style={{fontSize:'.65rem',fontWeight:800,textTransform:'uppercase',background:'var(--forest-light)',color:'var(--forest)',border:'1.5px solid var(--forest)',borderRadius:99,padding:'3px 9px',letterSpacing:'.05em'}}>{src.sourceType}</span>
+            </div>
+            <p style={{fontSize:'.7rem',color:'var(--muted)',fontWeight:600,marginBottom:8}}>Published: {src.year}</p>
+            <p style={{fontSize:'.9rem',fontWeight:600,lineHeight:1.55}}>{src.text}</p>
+            {revealed&&<div className="fu" style={{marginTop:10,padding:'7px 12px',borderRadius:9,fontWeight:800,fontSize:'.8rem',background:src.credible?'#dcfce7':'#fee2e2',color:src.credible?'#15803d':'#b91c1c'}}>
+              {src.credible?'✓ More credible — uses facts & official data':'✗ Less credible — uses opinions & exaggerated language'}
+            </div>}
+          </div>
+        ))}
+      </div>
+      {!revealed?(
+        <button className="btn btn-g" onClick={()=>setRevealed(true)}>Reveal Credibility →</button>
+      ):(
+        <div className="fu card" style={{padding:'14px 20px',borderLeft:'4px solid var(--forest)',width:'100%'}}>
+          <p style={{fontWeight:700,fontSize:'.95rem'}}>🔍 <strong>Key question:</strong> Does the source use specific facts, data, and neutral language — or opinions, exaggeration, and no evidence?</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function VocabularySlide({vocabulary}){
+  const [step,setStep] = useState(0);
+  const contextParts = useMemo(()=>vocabulary.context.split(new RegExp(`(${vocabulary.word})`,'i')),[vocabulary]);
+  return (
+    <div className="fu flex flex-col items-center gap-7 py-4 w-full max-w-lg mx-auto">
+      <div className="text-center">
+        <h2 className="D" style={{fontSize:'clamp(1.7rem,4vw,2.8rem)',color:'var(--charcoal)'}}>Vocabulary Focus</h2>
+        <p style={{color:'var(--muted)',fontWeight:600,marginTop:4}}>Learn a key word from today's passage.</p>
+      </div>
+      <div className="card" style={{padding:'28px 32px',width:'100%',textAlign:'center'}}>
+        <div className="D" style={{fontSize:'clamp(2.4rem,7vw,4.5rem)',color:'var(--forest)',marginBottom:8}}>{vocabulary.word}</div>
+        <span style={{display:'inline-block',background:'var(--sky-light)',color:'var(--sky)',border:'1.5px solid var(--sky)',borderRadius:99,padding:'4px 14px',fontSize:'.7rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'.06em'}}>{vocabulary.partOfSpeech}</span>
+      </div>
+      {step>=1&&(
+        <div className="fu card" style={{padding:'20px 24px',width:'100%',borderLeft:'4px solid var(--forest)'}}>
+          <p style={{fontSize:'.7rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'.08em',color:'var(--muted)',marginBottom:7}}>Definition:</p>
+          <p style={{fontSize:'1.05rem',fontWeight:700,lineHeight:1.5}}>{vocabulary.definition}</p>
+        </div>
+      )}
+      {step>=2&&(
+        <div className="fu" style={{background:'var(--amber-light)',border:'2px solid var(--amber-border)',borderRadius:16,padding:'18px 22px',width:'100%'}}>
+          <p style={{fontSize:'.7rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'.08em',color:'var(--amber)',marginBottom:7}}>Found in the passage:</p>
+          <p style={{fontSize:'.98rem',fontWeight:600,lineHeight:1.6,fontStyle:'italic'}}>
+            "{contextParts.map((part,i)=>i%2===1?<strong key={i} style={{background:'var(--amber)',color:'white',padding:'0 4px',borderRadius:5}}>{part}</strong>:part)}"
+          </p>
+        </div>
+      )}
+      {step<2&&<button className="btn btn-g" onClick={()=>setStep(s=>s+1)}>{step===0?'Show Definition →':'See It in Context →'}</button>}
+    </div>
+  );
+}
+
+function WordUsageSlide({vocabulary, wordUsage}){
+  const [idx,setIdx] = useState(0);
+  const [revealed,setRevealed] = useState(false);
+  const s = wordUsage.sentences[idx];
+  const isLast = idx === wordUsage.sentences.length - 1;
+  return (
+    <div className="fu flex flex-col items-center gap-6 py-4 w-full max-w-lg mx-auto">
+      <div className="text-center">
+        <h2 className="D" style={{fontSize:'clamp(1.7rem,4vw,2.8rem)',color:'var(--charcoal)'}}>Use It!</h2>
+        <p style={{color:'var(--muted)',fontWeight:600,marginTop:4}}>Can you fill in the blank? Then tap to check!</p>
+      </div>
+      <div className="card" style={{padding:'18px 26px',textAlign:'center',width:'100%'}}>
+        <p style={{fontSize:'.72rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'.08em',color:'var(--muted)',marginBottom:8}}>This week's word:</p>
+        <div className="D" style={{fontSize:'clamp(2rem,6vw,3.5rem)',color:'var(--forest)'}}>{vocabulary.word}</div>
+      </div>
+      <div key={`${idx}_${revealed}`} style={{background:'white',borderRadius:20,padding:'24px 28px',width:'100%',boxShadow:'0 2px 14px rgba(0,0,0,.07)'}}>
+        <p style={{fontSize:'.72rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'.08em',color:'var(--muted)',marginBottom:12}}>
+          Sentence {idx+1} of {wordUsage.sentences.length}:
+        </p>
+        <p style={{fontSize:'1.06rem',fontWeight:700,lineHeight:1.9}}>
+          {s.before}{' '}
+          {!revealed?(
+            <span style={{display:'inline-block',background:'var(--border)',borderRadius:8,padding:'2px 36px',margin:'0 4px',fontStyle:'italic',color:'var(--muted)',fontSize:'.85rem'}}>______</span>
+          ):(
+            <strong style={{background:'var(--forest)',color:'white',borderRadius:8,padding:'2px 10px',margin:'0 4px'}}>{vocabulary.word}</strong>
+          )}{' '}{s.after}
+        </p>
+        {revealed&&(
+          <div className="fu" style={{marginTop:14,background:'var(--forest-light)',border:'1.5px solid var(--forest)',borderRadius:11,padding:'9px 16px'}}>
+            <p style={{fontSize:'.82rem',fontWeight:700,color:'var(--forest)'}}>💡 {s.hint}</p>
+          </div>
+        )}
+      </div>
+      {!revealed?(
+        <button className="btn btn-g" onClick={()=>setRevealed(true)}>Reveal Answer →</button>
+      ):(
+        <button className="btn btn-g" disabled={isLast} onClick={()=>{setIdx(i=>i+1);setRevealed(false);}}>
+          {isLast?'✓ All Done!':'Next Sentence →'}
+        </button>
+      )}
+      <div style={{display:'flex',gap:7}}>
+        {wordUsage.sentences.map((_,i)=><div key={i} style={{width:10,height:10,borderRadius:'50%',transition:'all .3s',background:i<idx?'var(--forest)':i===idx?'var(--amber)':'var(--border)'}}/>)}
+      </div>
+    </div>
+  );
+}
+
+function ComprehensionSlide({comprehension}){
+  const [sel,setSel] = useState(null);
+  const [showExp,setShowExp] = useState(false);
+  const ok = sel === comprehension.correctIndex;
+  return (
+    <div className="fu flex flex-col items-center gap-5 py-4 w-full max-w-2xl mx-auto">
+      <div className="text-center">
+        <h2 className="D" style={{fontSize:'clamp(1.7rem,4vw,2.8rem)',color:'var(--charcoal)'}}>Comprehension Check</h2>
+        <span className="badge b-std" style={{marginTop:8}}>{comprehension.standardLabel}</span>
+      </div>
+      <div className="card" style={{padding:'20px 24px',width:'100%'}}>
+        <p style={{fontSize:'1rem',fontWeight:800,lineHeight:1.5}}>{comprehension.question}</p>
+      </div>
+      <div style={{display:'flex',flexDirection:'column',gap:9,width:'100%'}}>
+        {comprehension.options.map((opt,i)=>(
+          <button key={i} disabled={sel!==null} onClick={()=>setSel(i)}
+            className={`ans${sel!==null?(i===comprehension.correctIndex?' ok':i===sel?' no':''):''}`}>
+            <span className="lc">{String.fromCharCode(65+i)}</span>{opt}
+          </button>
+        ))}
+      </div>
+      {sel!==null&&(
+        <div className="fu" style={{background:ok?'#f0fdf4':'#fef2f2',border:`2px solid ${ok?'#16a34a':'#dc2626'}`,borderRadius:14,padding:'14px 18px',width:'100%'}}>
+          <p style={{fontWeight:900,color:ok?'#15803d':'#b91c1c',marginBottom:6}}>
+            {ok?'✓ Excellent thinking!':'✗ Not quite — look back at the evidence!'}
+          </p>
+          {!showExp?(
+            <button onClick={()=>setShowExp(true)} style={{background:'none',border:'none',cursor:'pointer',fontWeight:700,fontSize:'.88rem',color:ok?'#15803d':'#b91c1c',textDecoration:'underline',fontFamily:'inherit'}}>
+              Show explanation →
+            </button>
+          ):(
+            <p style={{fontWeight:700,fontSize:'.92rem',lineHeight:1.5}}>{comprehension.explanation}</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CelebrationSlide({day, onRestart, onMenu}){
+  const dc = DAY_CONFIG[day];
+  const completed = {
+    1:["Word Part Warmup ✓","Word Breakdown ✓"],
+    2:["Multi-Syllabic Words ✓"],
+    3:["Fluency Passage ✓","Vocabulary Focus ✓"],
+    4:["Use It! ✓"],
+    5:["Word Part Review ✓","Comprehension Check ✓"],
+  };
+  return (
+    <div className="fu flex flex-col items-center justify-center gap-7 py-8 text-center" style={{minHeight:380}}>
+      <div style={{fontSize:90}} className="bob">🌟</div>
+      <div>
+        <h1 className="D" style={{fontSize:'clamp(2.4rem,7vw,5rem)',color:'var(--forest)'}}>Wonderful Work!</h1>
+        <p style={{fontSize:'1rem',color:'var(--muted)',fontWeight:700,marginTop:7}}>
+          You finished Day {day} — {dc.emoji} {dc.label}!
+        </p>
+      </div>
+      <div style={{display:'flex',flexWrap:'wrap',gap:9,justifyContent:'center'}}>
+        {completed[day].map(item=>(
+          <span key={item} style={{background:'var(--forest-light)',color:'var(--forest)',border:'2px solid var(--forest)',borderRadius:99,padding:'7px 18px',fontWeight:800,fontSize:'.85rem'}}>
+            {item}
+          </span>
+        ))}
+      </div>
+      {day<5&&(
+        <p style={{fontSize:'.88rem',fontWeight:700,color:'var(--muted)'}}>
+          Next up: Day {day+1} — {DAY_CONFIG[day+1].emoji} {DAY_CONFIG[day+1].label}
+        </p>
+      )}
+      <div style={{display:'flex',gap:14,flexWrap:'wrap',justifyContent:'center',marginTop:6}}>
+        <button className="btn btn-g" onClick={onRestart} style={{padding:'13px 32px'}}>↺ Restart Day</button>
+        <button onClick={onMenu} style={{background:'white',border:'3px solid var(--forest)',color:'var(--forest)',padding:'13px 32px',borderRadius:99,fontWeight:800,fontSize:'1rem',cursor:'pointer',fontFamily:'inherit'}}>
+          🏠 Back to Menu
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Lesson Screen ─────────────────────────────────────────────────────────
+function LessonScreen({wd, day, onMenu}){
+  const [si,setSi] = useState(0);
+  const [animKey,setAnimKey] = useState(0);
+  const go = (n) => { setSi(n); setAnimKey(k=>k+1); };
+  const slideKeys = DAY_CONFIG[day].slides;
+  const TOTAL = slideKeys.length;
+
+  const renderSlide = (key) => {
+    switch(key){
+      case 'intro':           return <IntroSlide wd={wd} day={day} onStart={()=>go(1)}/>;
+      case 'morpheme':        return <MorphemeWarmupSlide morpheme={wd.morpheme} isReview={false}/>;
+      case 'morpheme_review': return <MorphemeWarmupSlide morpheme={wd.morpheme} isReview={true}/>;
+      case 'breakdown':       return <WordBreakdownSlide targetWord={wd.targetWord}/>;
+      case 'syllable':        return <SyllableWordsSlide words={wd.syllableWords}/>;
+      case 'passage':         return <PassageSlide passage={wd.passage}/>;
+      case 'vocabulary':      return <VocabularySlide vocabulary={wd.vocabulary}/>;
+      case 'usage':           return <WordUsageSlide vocabulary={wd.vocabulary} wordUsage={wd.wordUsage}/>;
+      case 'comprehension':   return <ComprehensionSlide comprehension={wd.comprehension}/>;
+      case 'celebrate':       return <CelebrationSlide day={day} onRestart={()=>go(0)} onMenu={onMenu}/>;
+      default: return null;
+    }
+  };
+
+  return (
+    <div style={{minHeight:'100vh',background:'var(--cream)',paddingBottom:88}}>
+      <div style={{padding:'16px 20px 0',maxWidth:900,margin:'0 auto'}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:7}}>
+          <span style={{fontSize:'.7rem',fontWeight:800,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.08em'}}>
+            Week {wd.week} · Day {day} — {DAY_CONFIG[day].label}
+          </span>
+          <span style={{fontSize:'.7rem',fontWeight:700,color:'var(--muted)'}}>{SLIDE_LABEL[slideKeys[si]]}</span>
+        </div>
+        <div className="prog-track"><div className="prog-fill" style={{width:`${(si/(TOTAL-1))*100}%`}}/></div>
+      </div>
+      <div style={{padding:'24px 16px',maxWidth:900,margin:'0 auto'}}>
+        <div key={animKey}>{renderSlide(slideKeys[si])}</div>
+      </div>
+      <div className="bot-nav">
+        <button className="btn btn-ghost" disabled={si===0} onClick={()=>go(Math.max(0,si-1))}
+          style={{opacity:si===0?0:1,pointerEvents:si===0?'none':'auto'}}>← Back</button>
+        <button onClick={onMenu} style={{background:'var(--forest-light)',border:'none',borderRadius:99,padding:'9px 20px',color:'var(--forest)',fontWeight:800,fontSize:'.88rem',cursor:'pointer',fontFamily:'inherit'}}>
+          🏠 Menu
+        </button>
+        <button className="btn btn-ghost" disabled={si===TOTAL-1} onClick={()=>go(Math.min(TOTAL-1,si+1))}
+          style={{opacity:si===TOTAL-1?0:1,pointerEvents:si===TOTAL-1?'none':'auto'}}>Next →</button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Week Screen ───────────────────────────────────────────────────────────
+function WeekScreen({week, onDay, onBack}){
+  const wd = CUR.find(w=>w.week===week);
+  const tt = TT[wd.passage.textType];
+  return (
+    <div style={{minHeight:'100vh',background:'var(--cream)',padding:'32px 16px'}}>
+      <div style={{maxWidth:700,margin:'0 auto'}}>
+        <button onClick={onBack} style={{background:'none',border:'none',cursor:'pointer',color:'var(--muted)',fontWeight:800,fontSize:'.88rem',display:'flex',alignItems:'center',gap:6,marginBottom:24,fontFamily:'inherit'}}>
+          ← All Weeks
+        </button>
+        <div style={{marginBottom:28}}>
+          <h1 className="D" style={{fontSize:'clamp(2rem,6vw,3.8rem)',color:'var(--charcoal)'}}>Week {week}</h1>
+          <p style={{color:'var(--forest)',fontWeight:800,fontSize:'.98rem',marginTop:4}}>{wd.focusTag}</p>
+          <div style={{display:'flex',gap:8,marginTop:8,flexWrap:'wrap'}}>
+            <span className={`badge ${tt.cls}`}>{tt.label}</span>
+            <span className="badge b-std">{wd.comprehension.standardLabel}</span>
+          </div>
+        </div>
+        <p style={{fontSize:'.78rem',fontWeight:800,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:11}}>Choose a day:</p>
+        <div style={{display:'flex',flexDirection:'column',gap:10}}>
+          {[1,2,3,4,5].map(d=>{
+            const dc = DAY_CONFIG[d];
+            return (
+              <button key={d} onClick={()=>onDay(d)} className="sel" style={{justifyContent:'flex-start',padding:'16px 20px',gap:14}}>
+                <div style={{width:44,height:44,borderRadius:12,background:'var(--forest-light)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <span style={{fontSize:'1.1rem'}}>{dc.emoji}</span>
+                </div>
+                <div style={{textAlign:'left'}}>
+                  <div style={{fontWeight:900,fontSize:'.72rem',textTransform:'uppercase',letterSpacing:'.08em',color:'var(--muted)'}}>Day {d}</div>
+                  <div style={{fontWeight:800,fontSize:'.98rem',color:'var(--charcoal)'}}>{dc.label}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Home Screen ───────────────────────────────────────────────────────────
+function HomeScreen({onWeek}){
+  return (
+    <div style={{minHeight:'100vh',background:'var(--cream)',padding:'40px 16px'}}>
+      <div style={{maxWidth:900,margin:'0 auto'}}>
+        <div style={{textAlign:'center',marginBottom:44}}>
+          <div style={{display:'inline-block',background:'var(--forest)',color:'white',padding:'6px 22px',borderRadius:99,fontWeight:800,fontSize:'.75rem',textTransform:'uppercase',letterSpacing:'.1em',marginBottom:14}}>
+            3rd Grade · Minnesota 2020 ELA Standards
+          </div>
+          <h1 className="D" style={{fontSize:'clamp(2.8rem,8vw,5.5rem)',color:'var(--charcoal)',lineHeight:1}}>Word Study</h1>
+          <p style={{color:'var(--muted)',fontWeight:700,fontSize:'.95rem',marginTop:11}}>
+            Morphology · Multi-Syllabic Words · Fluency · Vocabulary · Comprehension
+          </p>
+          <p style={{color:'var(--forest)',fontWeight:700,fontSize:'.85rem',marginTop:6}}>
+            🌿 Dakota &amp; Anishinaabe informational texts · Informational, Literary &amp; Two-Source texts
+          </p>
+          <div style={{display:'flex',gap:9,justifyContent:'center',flexWrap:'wrap',marginTop:16}}>
+            {Object.entries(DAY_CONFIG).map(([d,dc])=>(
+              <span key={d} style={{background:'white',border:'2px solid var(--border)',padding:'5px 14px',borderRadius:99,fontSize:'.78rem',fontWeight:700,color:'var(--muted)'}}>
+                {dc.emoji} Day {d}: {dc.label}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(175px,1fr))',gap:14}}>
+          {CUR.map(w=>{
+            const tt = TT[w.passage.textType];
+            return (
+              <button key={w.week} onClick={()=>onWeek(w.week)} className="sel" style={{flexDirection:'column',padding:'22px 14px',gap:7,textAlign:'center'}}>
+                <span style={{fontSize:'.62rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'.1em',color:'var(--muted)'}}>WEEK</span>
+                <span className="D" style={{fontSize:'3.2rem',color:'var(--charcoal)',lineHeight:1}}>{w.week}</span>
+                <span style={{fontSize:'.78rem',fontWeight:800,color:'var(--forest)',background:'var(--forest-light)',padding:'4px 11px',borderRadius:99}}>{w.focusTag}</span>
+                <span className={`badge ${tt.cls}`} style={{fontSize:'.65rem'}}>{tt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div style={{marginTop:36,padding:'18px 22px',background:'white',borderRadius:18,border:'2px solid var(--border)'}}>
+          <p style={{fontSize:'.82rem',fontWeight:700,color:'var(--muted)',lineHeight:1.7}}>
+            <strong style={{color:'var(--charcoal)'}}>MN 2020 ELA Standards addressed across 8 weeks:</strong><br/>
+            Informational vs. Literary text identification · Figurative language (simile, metaphor, personification) ·
+            Author's argument + evidence · Compare &amp; contrast perspectives (including Dakota &amp; Anishinaabe authors) ·
+            Time period of publication · Source relevance &amp; credibility · Domain-specific vocabulary · Author's message
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── App ───────────────────────────────────────────────────────────────────
+function App(){
+  const [screen,setScreen] = useState('home');
+  const [selWeek,setSelWeek] = useState(null);
+  const [selDay,setSelDay] = useState(null);
+  const wd = selWeek ? CUR.find(w=>w.week===selWeek) : null;
+  if(screen==='lesson'&&wd)
+    return <LessonScreen wd={wd} day={selDay} onMenu={()=>{setScreen('home');setSelWeek(null);setSelDay(null);}}/>;
+  if(screen==='week'&&selWeek)
+    return <WeekScreen week={selWeek} onDay={d=>{setSelDay(d);setScreen('lesson');}} onBack={()=>setScreen('home')}/>;
+  return <HomeScreen onWeek={w=>{setSelWeek(w);setScreen('week');}}/>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
